@@ -17,6 +17,10 @@ export function ProjectCard({ website }: ProjectCardProps) {
   const { data: stats } = useStats(website.id, "today");
   const { data: live } = useLiveVisitors(website.id);
 
+  const visitors = stats?.visitors?.value ?? 0;
+  const visitorsPrev = stats?.visitors?.prev ?? 0;
+  const pageviews = stats?.pageviews?.value ?? 0;
+
   return (
     <Pressable onPress={() => router.push(`/project/${website.id}`)}>
       <Card className="mb-3">
@@ -56,12 +60,14 @@ export function ProjectCard({ website }: ProjectCardProps) {
                 <Text
                   className={`text-xl font-bold ${isDark ? "text-white" : "text-black"}`}
                 >
-                  {stats.visitors.value.toLocaleString()}
+                  {visitors.toLocaleString()}
                 </Text>
-                <TrendIndicator
-                  current={stats.visitors.value}
-                  previous={stats.visitors.prev}
-                />
+                {visitorsPrev > 0 && (
+                  <TrendIndicator
+                    current={visitors}
+                    previous={visitorsPrev}
+                  />
+                )}
               </View>
             </View>
 
@@ -74,7 +80,7 @@ export function ProjectCard({ website }: ProjectCardProps) {
               <Text
                 className={`text-xl font-bold ${isDark ? "text-white" : "text-black"}`}
               >
-                {stats.pageviews.value.toLocaleString()}
+                {pageviews.toLocaleString()}
               </Text>
             </View>
           </View>
