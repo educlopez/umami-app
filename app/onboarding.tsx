@@ -11,7 +11,7 @@ import {
   Linking,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useAuth } from "@/src/hooks/useAuth";
+import { useAuth } from "@/src/contexts/AuthContext";
 import { useThemeContext } from "@/src/contexts/ThemeContext";
 
 export default function OnboardingScreen() {

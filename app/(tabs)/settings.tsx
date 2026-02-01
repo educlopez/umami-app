@@ -1,7 +1,7 @@
 import { View, Text, Pressable, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useThemeContext } from "@/src/contexts/ThemeContext";
-import { useAuth } from "@/src/hooks/useAuth";
+import { useAuth } from "@/src/contexts/AuthContext";
 import { Card } from "@/src/components/ui/Card";
 import { ThemeToggle } from "@/src/components/ui/ThemeToggle";
 
