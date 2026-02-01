@@ -19,8 +19,12 @@ export function useTheme() {
     await storage.setTheme(mode);
   }, []);
 
-  const resolvedTheme =
-    themeMode === "system" ? systemScheme || "light" : themeMode;
+  const resolvedTheme: "light" | "dark" =
+    themeMode === "system"
+      ? systemScheme === "dark"
+        ? "dark"
+        : "light"
+      : themeMode;
   const isDark = resolvedTheme === "dark";
 
   return {
