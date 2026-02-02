@@ -14,11 +14,18 @@ export interface WebsitesResponse {
 }
 
 export interface Stats {
-  pageviews: { value: number; prev: number };
-  visitors: { value: number; prev: number };
-  visits: { value: number; prev: number };
-  bounces: { value: number; prev: number };
-  totaltime: { value: number; prev: number };
+  pageviews: number;
+  visitors: number;
+  visits: number;
+  bounces: number;
+  totaltime: number;
+  comparison?: {
+    pageviews: number;
+    visitors: number;
+    visits: number;
+    bounces: number;
+    totaltime: number;
+  };
 }
 
 export interface ActiveVisitors {
@@ -52,10 +59,14 @@ export type MetricType =
 
 export type DateRange =
   | "today"
-  | "yesterday"
+  | "24h"
+  | "thisWeek"
   | "7d"
-  | "30d"
   | "thisMonth"
+  | "30d"
+  | "90d"
+  | "thisYear"
+  | "6months"
   | "custom";
 
 export interface DateRangeParams {

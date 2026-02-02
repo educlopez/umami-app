@@ -1,5 +1,4 @@
-import { View, Text, Pressable, ScrollView } from "react-native";
-import { useThemeContext } from "@/src/contexts/ThemeContext";
+import { Tabs } from "heroui-native";
 import { DateRange } from "@/src/types/umami";
 
 interface DateRangeSelectorProps {
@@ -9,51 +8,34 @@ interface DateRangeSelectorProps {
 
 const options: { value: DateRange; label: string }[] = [
   { value: "today", label: "Today" },
-  { value: "yesterday", label: "Yesterday" },
-  { value: "7d", label: "7 Days" },
-  { value: "30d", label: "30 Days" },
-  { value: "thisMonth", label: "This Month" },
+  { value: "24h", label: "24h" },
+  { value: "thisWeek", label: "Week" },
+  { value: "7d", label: "7D" },
+  { value: "thisMonth", label: "Month" },
+  { value: "30d", label: "30D" },
+  { value: "90d", label: "90D" },
+  { value: "thisYear", label: "Year" },
+  { value: "6months", label: "6M" },
 ];
 
 export function DateRangeSelector({ value, onChange }: DateRangeSelectorProps) {
-  const { isDark } = useThemeContext();
-
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
+    <Tabs
+      value={value}
+      onValueChange={(v) => onChange(v as DateRange)}
+      variant="pill"
       className="mb-4"
     >
-      <View className="flex-row gap-2 px-1">
-        {options.map((option) => {
-          const isSelected = value === option.value;
-          return (
-            <Pressable
-              key={option.value}
-              onPress={() => onChange(option.value)}
-              className={`px-4 py-2 rounded-full ${
-                isSelected
-                  ? "bg-indigo-500"
-                  : isDark
-                    ? "bg-zinc-800"
-                    : "bg-zinc-200"
-              }`}
-            >
-              <Text
-                className={`text-sm font-medium ${
-                  isSelected
-                    ? "text-white"
-                    : isDark
-                      ? "text-zinc-300"
-                      : "text-zinc-700"
-                }`}
-              >
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </ScrollView>
+      <Tabs.List>
+        <Tabs.ScrollView scrollAlign="center">
+          <Tabs.Indicator />
+          {options.map((option) => (
+            <Tabs.Trigger key={option.value} value={option.value}>
+              <Tabs.Label>{option.label}</Tabs.Label>
+            </Tabs.Trigger>
+          ))}
+        </Tabs.ScrollView>
+      </Tabs.List>
+    </Tabs>
   );
 }

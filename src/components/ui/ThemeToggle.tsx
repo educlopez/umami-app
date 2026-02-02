@@ -1,47 +1,37 @@
-import { View, Text, Pressable } from "react-native";
+import { useState, useEffect } from "react";
+import { Tabs } from "heroui-native";
 import { useThemeContext } from "@/src/contexts/ThemeContext";
 import { ThemeMode } from "@/src/lib/storage";
 
-const options: { value: ThemeMode; label: string; icon: string }[] = [
-  { value: "light", label: "Light", icon: "☀️" },
-  { value: "dark", label: "Dark", icon: "🌙" },
-  { value: "system", label: "System", icon: "⚙️" },
+const options: { value: ThemeMode; label: string }[] = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
 ];
 
 export function ThemeToggle() {
-  const { themeMode, setTheme, isDark } = useThemeContext();
+  const { themeMode, setTheme } = useThemeContext();
+  const [value, setValue] = useState<string>(themeMode);
+
+  useEffect(() => {
+    setValue(themeMode);
+  }, [themeMode]);
+
+  const handleChange = (newValue: string) => {
+    setValue(newValue);
+    setTheme(newValue as ThemeMode);
+  };
 
   return (
-    <View className="flex-row gap-2">
-      {options.map((option) => {
-        const isSelected = themeMode === option.value;
-        return (
-          <Pressable
-            key={option.value}
-            onPress={() => setTheme(option.value)}
-            className={`flex-1 items-center py-3 rounded-lg ${
-              isSelected
-                ? "bg-indigo-500"
-                : isDark
-                  ? "bg-zinc-800"
-                  : "bg-zinc-200"
-            }`}
-          >
-            <Text className="text-lg">{option.icon}</Text>
-            <Text
-              className={`text-xs mt-1 ${
-                isSelected
-                  ? "text-white"
-                  : isDark
-                    ? "text-zinc-400"
-                    : "text-zinc-600"
-              }`}
-            >
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <Tabs value={value} onValueChange={handleChange} variant="pill">
+      <Tabs.List className="w-full">
+        <Tabs.Indicator />
+        {options.map((option) => (
+          <Tabs.Trigger key={option.value} value={option.value} className="flex-1">
+            <Tabs.Label>{option.label}</Tabs.Label>
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
+    </Tabs>
   );
 }

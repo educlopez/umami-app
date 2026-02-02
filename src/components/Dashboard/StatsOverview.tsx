@@ -11,7 +11,7 @@ interface StatsOverviewProps {
 export function StatsOverview({ stats, isLoading }: StatsOverviewProps) {
   if (isLoading) {
     return (
-      <View className="flex-row flex-wrap gap-3">
+      <View className="flex-row flex-wrap gap-3 mb-4">
         <StatCardSkeleton />
         <StatCardSkeleton />
         <StatCardSkeleton />
@@ -22,31 +22,28 @@ export function StatsOverview({ stats, isLoading }: StatsOverviewProps) {
 
   if (!stats) return null;
 
-  const visitors = stats?.visitors?.value ?? 0;
-  const visitorsPrev = stats?.visitors?.prev ?? 0;
-  const pageviews = stats?.pageviews?.value ?? 0;
-  const pageviewsPrev = stats?.pageviews?.prev ?? 0;
-  const visits = stats?.visits?.value ?? 0;
-  const visitsPrev = stats?.visits?.prev ?? 0;
-  const bounces = stats?.bounces?.value ?? 0;
-  const bouncesPrev = stats?.bounces?.prev ?? 0;
-  const totaltime = stats?.totaltime?.value ?? 0;
-  const totaltimePrev = stats?.totaltime?.prev ?? 0;
+  const visitors = stats?.visitors ?? 0;
+  const visitorsChange = stats?.comparison?.visitors ?? 0;
+  const pageviews = stats?.pageviews ?? 0;
+  const pageviewsChange = stats?.comparison?.pageviews ?? 0;
+  const visits = stats?.visits ?? 0;
+  const bounces = stats?.bounces ?? 0;
+  const totaltime = stats?.totaltime ?? 0;
 
   const bounceRate = visits ? ((bounces / visits) * 100).toFixed(1) : "0";
   const avgDuration = visits ? Math.round(totaltime / visits) : 0;
 
   return (
-    <View className="flex-row flex-wrap gap-3">
+    <View className="flex-row flex-wrap gap-3 mb-4">
       <StatCard
         label="Visitors"
         value={visitors}
-        previousValue={visitorsPrev}
+        change={visitorsChange}
       />
       <StatCard
         label="Page Views"
         value={pageviews}
-        previousValue={pageviewsPrev}
+        change={pageviewsChange}
       />
       <StatCard
         label="Bounce Rate"

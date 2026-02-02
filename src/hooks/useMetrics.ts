@@ -20,11 +20,30 @@ export function useMetrics(
 
 export function usePageviews(websiteId: string, dateRange: DateRange) {
   const { startAt, endAt } = getDateRangeParams(dateRange);
-  const unit = dateRange === "today" || dateRange === "yesterday" ? "hour" : "day";
+
+  // Determine the appropriate unit based on the date range
+  const getUnit = () => {
+    switch (dateRange) {
+      case "today":
+      case "24h":
+        return "hour";
+      case "thisWeek":
+      case "7d":
+      case "thisMonth":
+      case "30d":
+        return "day";
+      case "90d":
+      case "6months":
+      case "thisYear":
+        return "month";
+      default:
+        return "day";
+    }
+  };
 
   return useQuery({
     queryKey: ["pageviews", websiteId, dateRange],
-    queryFn: () => api.getPageviews(websiteId, startAt, endAt, unit),
+    queryFn: () => api.getPageviews(websiteId, startAt, endAt, getUnit()),
     enabled: !!websiteId,
   });
 }

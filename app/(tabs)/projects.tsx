@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { View, ScrollView, RefreshControl, Text } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useThemeContext } from "@/src/contexts/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SymbolView } from "expo-symbols";
+import { Card, Skeleton } from "heroui-native";
 import { useWebsites } from "@/src/hooks/useWebsites";
 import { ProjectCard } from "@/src/components/Project/ProjectCard";
-import { Skeleton } from "@/src/components/ui/Skeleton";
 
 export default function ProjectsScreen() {
-  const { isDark } = useThemeContext();
+  const insets = useSafeAreaInsets();
   const { data: websites, isLoading, refetch } = useWebsites();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -18,12 +18,10 @@ export default function ProjectsScreen() {
   };
 
   return (
-    <SafeAreaView
-      edges={["bottom"]}
-      className={`flex-1 ${isDark ? "bg-black" : "bg-white"}`}
-    >
+    <View className="flex-1 bg-background">
       <ScrollView
-        className="flex-1 px-4"
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 100 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
@@ -31,30 +29,29 @@ export default function ProjectsScreen() {
         {isLoading ? (
           <View className="gap-3">
             {[...Array(3)].map((_, i) => (
-              <View
-                key={i}
-                className={`p-4 rounded-xl ${isDark ? "bg-zinc-900" : "bg-zinc-100"}`}
-              >
-                <Skeleton width="50%" height={20} />
-                <Skeleton width="70%" height={14} className="mt-2" />
-                <View className="flex-row gap-4 mt-4">
-                  <Skeleton width={80} height={30} />
-                  <Skeleton width={80} height={30} />
-                </View>
-              </View>
+              <Card key={i}>
+                <Card.Body>
+                  <Skeleton className="w-1/2 h-5 rounded" />
+                  <Skeleton className="w-[70%] h-3.5 rounded mt-2" />
+                  <View className="flex-row gap-4 mt-4">
+                    <Skeleton className="w-20 h-8 rounded" />
+                    <Skeleton className="w-20 h-8 rounded" />
+                  </View>
+                </Card.Body>
+              </Card>
             ))}
           </View>
         ) : websites?.length === 0 ? (
           <View className="items-center justify-center py-20">
-            <Text className="text-4xl mb-4">🌐</Text>
-            <Text
-              className={`text-lg ${isDark ? "text-zinc-400" : "text-zinc-600"}`}
-            >
+            <SymbolView
+              name="globe"
+              style={{ width: 48, height: 48, marginBottom: 16 }}
+              tintColor="#a1a1aa"
+            />
+            <Text className="text-lg text-muted">
               No websites found
             </Text>
-            <Text
-              className={`text-sm mt-1 ${isDark ? "text-zinc-500" : "text-zinc-500"}`}
-            >
+            <Text className="text-sm mt-1 text-muted">
               Add a site in Umami Cloud first
             </Text>
           </View>
@@ -63,9 +60,7 @@ export default function ProjectsScreen() {
             <ProjectCard key={website.id} website={website} />
           ))
         )}
-
-        <View className="h-8" />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

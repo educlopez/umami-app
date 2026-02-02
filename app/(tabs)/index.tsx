@@ -1,42 +1,16 @@
 import { useState } from "react";
-import { View, ScrollView, RefreshControl } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useThemeContext } from "@/src/contexts/ThemeContext";
+import { View, ScrollView, RefreshControl, Text } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SymbolView } from "expo-symbols";
 import { useWebsites } from "@/src/hooks/useWebsites";
-import { useAggregatedStats } from "@/src/hooks/useStats";
-import { useMetrics } from "@/src/hooks/useMetrics";
 import { DateRange } from "@/src/types/umami";
 import { DateRangeSelector } from "@/src/components/ui/DateRangeSelector";
-import { StatsOverview } from "@/src/components/Dashboard/StatsOverview";
-import { TopPages } from "@/src/components/Dashboard/TopPages";
+import { WebsiteWidget, WebsiteWidgetSkeleton } from "@/src/components/Dashboard/WebsiteWidget";
 
 export default function DashboardScreen() {
-  const { isDark } = useThemeContext();
+  const insets = useSafeAreaInsets();
   const [dateRange, setDateRange] = useState<DateRange>("7d");
-
-  const { data: websites, isLoading: websitesLoading, refetch } = useWebsites();
-  const websiteIds = websites?.map((w) => w.id) || [];
-
-  const { data: stats, isLoading: statsLoading } = useAggregatedStats(
-    websiteIds,
-    dateRange
-  );
-
-  const { data: topPages, isLoading: pagesLoading } = useMetrics(
-    websiteIds[0] || "",
-    "url",
-    dateRange,
-    5
-  );
-
-  const { data: topCountries, isLoading: countriesLoading } = useMetrics(
-    websiteIds[0] || "",
-    "country",
-    dateRange,
-    5
-  );
-
-  const isLoading = websitesLoading || statsLoading;
+  const { data: websites, isLoading, refetch } = useWebsites();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
@@ -46,30 +20,46 @@ export default function DashboardScreen() {
   };
 
   return (
-    <SafeAreaView
-      edges={["bottom"]}
-      className={`flex-1 ${isDark ? "bg-black" : "bg-white"}`}
-    >
+    <View className="flex-1 bg-background">
       <ScrollView
-        className="flex-1 px-4"
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 100 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
         <DateRangeSelector value={dateRange} onChange={setDateRange} />
 
-        <StatsOverview stats={stats} isLoading={isLoading} />
-
-        <TopPages pages={topPages} isLoading={pagesLoading} title="Top Pages" />
-
-        <TopPages
-          pages={topCountries}
-          isLoading={countriesLoading}
-          title="Top Countries"
-        />
-
-        <View className="h-8" />
+        {isLoading ? (
+          <>
+            <WebsiteWidgetSkeleton />
+            <WebsiteWidgetSkeleton />
+            <WebsiteWidgetSkeleton />
+          </>
+        ) : websites?.length === 0 ? (
+          <View className="items-center justify-center py-20">
+            <SymbolView
+              name="globe"
+              style={{ width: 48, height: 48, marginBottom: 16 }}
+              tintColor="#a1a1aa"
+            />
+            <Text className="text-lg text-muted">
+              No websites found
+            </Text>
+            <Text className="text-sm mt-1 text-muted">
+              Add a site in Umami Cloud first
+            </Text>
+          </View>
+        ) : (
+          websites?.map((website) => (
+            <WebsiteWidget
+              key={website.id}
+              website={website}
+              dateRange={dateRange}
+            />
+          ))
+        )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

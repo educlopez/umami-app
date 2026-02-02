@@ -84,7 +84,12 @@ export const api = {
     startAt: number,
     endAt: number
   ): Promise<Stats> {
-    return fetchApi<Stats>(`/websites/${websiteId}/stats`, { startAt, endAt });
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return fetchApi<Stats>(`/websites/${websiteId}/stats`, {
+      startAt,
+      endAt,
+      timezone,
+    });
   },
 
   async getActiveVisitors(websiteId: string): Promise<ActiveVisitors> {
@@ -98,11 +103,13 @@ export const api = {
     endAt: number,
     limit = 10
   ): Promise<Metric[]> {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return fetchApi<Metric[]>(`/websites/${websiteId}/metrics`, {
       startAt,
       endAt,
       type,
       limit,
+      timezone,
     });
   },
 
@@ -112,10 +119,12 @@ export const api = {
     endAt: number,
     unit = "day"
   ): Promise<PageviewsResponse> {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return fetchApi<PageviewsResponse>(`/websites/${websiteId}/pageviews`, {
       startAt,
       endAt,
       unit,
+      timezone,
     });
   },
 };

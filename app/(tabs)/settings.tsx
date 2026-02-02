@@ -1,13 +1,14 @@
-import { View, Text, Pressable, Alert } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useThemeContext } from "@/src/contexts/ThemeContext";
+import { View, Text, Alert, ScrollView, Switch } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Card, Button, Divider } from "heroui-native";
 import { useAuth } from "@/src/contexts/AuthContext";
-import { Card } from "@/src/components/ui/Card";
+import { usePrivacy } from "@/src/contexts/PrivacyContext";
 import { ThemeToggle } from "@/src/components/ui/ThemeToggle";
 
 export default function SettingsScreen() {
-  const { isDark } = useThemeContext();
+  const insets = useSafeAreaInsets();
   const { logout } = useAuth();
+  const { privacyMode, setPrivacyMode } = usePrivacy();
 
   const handleLogout = () => {
     Alert.alert(
@@ -25,67 +26,90 @@ export default function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView
-      edges={["bottom"]}
-      className={`flex-1 ${isDark ? "bg-black" : "bg-white"}`}
-    >
-      <View className="flex-1 px-4">
-        <Text
-          className={`text-lg font-semibold mb-3 ${isDark ? "text-white" : "text-black"}`}
-        >
+    <View className="flex-1 bg-background">
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 100 }}
+      >
+        {/* Appearance Section */}
+        <Text className="text-sm font-medium text-muted mb-2 uppercase tracking-wide">
           Appearance
         </Text>
         <Card className="mb-6">
-          <ThemeToggle />
+          <Card.Body>
+            <ThemeToggle />
+          </Card.Body>
         </Card>
 
-        <Text
-          className={`text-lg font-semibold mb-3 ${isDark ? "text-white" : "text-black"}`}
-        >
+        {/* Privacy Section */}
+        <Text className="text-sm font-medium text-muted mb-2 uppercase tracking-wide">
+          Privacy
+        </Text>
+        <Card className="mb-6">
+          <Card.Body>
+            <View className="flex-row justify-between items-center">
+              <View className="flex-1 mr-4">
+                <Text className="font-medium text-surface-foreground">
+                  Hide Data
+                </Text>
+                <Text className="text-sm text-muted">
+                  Mask all analytics data for screen recording
+                </Text>
+              </View>
+              <Switch
+                value={privacyMode}
+                onValueChange={setPrivacyMode}
+              />
+            </View>
+          </Card.Body>
+        </Card>
+
+        {/* Account Section */}
+        <Text className="text-sm font-medium text-muted mb-2 uppercase tracking-wide">
           Account
         </Text>
         <Card className="mb-6">
-          <View className="flex-row justify-between items-center">
-            <View>
-              <Text
-                className={`font-medium ${isDark ? "text-white" : "text-black"}`}
-              >
-                API Token
-              </Text>
-              <Text
-                className={`text-sm ${isDark ? "text-zinc-500" : "text-zinc-500"}`}
-              >
-                ••••••••••••
-              </Text>
+          <Card.Body>
+            <View className="flex-row justify-between items-center">
+              <View>
+                <Text className="font-medium text-surface-foreground">
+                  API Token
+                </Text>
+                <Text className="text-sm text-muted">
+                  Connected to Umami Cloud
+                </Text>
+              </View>
+              <View className="w-2 h-2 rounded-full bg-success" />
             </View>
-          </View>
 
-          <Pressable
-            onPress={handleLogout}
-            className="mt-4 p-3 rounded-lg bg-red-500/10"
-          >
-            <Text className="text-red-500 text-center font-medium">
-              Remove Token
-            </Text>
-          </Pressable>
+            <Divider className="my-4" />
+
+            <Button variant="danger" onPress={handleLogout}>
+              <Button.Label>Remove Token</Button.Label>
+            </Button>
+          </Card.Body>
         </Card>
 
-        <Text
-          className={`text-lg font-semibold mb-3 ${isDark ? "text-white" : "text-black"}`}
-        >
+        {/* About Section */}
+        <Text className="text-sm font-medium text-muted mb-2 uppercase tracking-wide">
           About
         </Text>
         <Card>
-          <View className="flex-row justify-between">
-            <Text className={`${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
-              Version
-            </Text>
-            <Text className={`${isDark ? "text-white" : "text-black"}`}>
-              1.0.0
-            </Text>
-          </View>
+          <Card.Body>
+            <View className="flex-row justify-between items-center">
+              <Text className="text-surface-foreground">Version</Text>
+              <Text className="text-muted">1.0.0</Text>
+            </View>
+
+            <Divider className="my-3" />
+
+            <View className="flex-row justify-between items-center">
+              <Text className="text-surface-foreground">Umami Analytics</Text>
+              <Text className="text-muted">Cloud API</Text>
+            </View>
+          </Card.Body>
         </Card>
-      </View>
-    </SafeAreaView>
+      </ScrollView>
+    </View>
   );
 }

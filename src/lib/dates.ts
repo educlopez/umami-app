@@ -14,13 +14,19 @@ export function getDateRangeParams(range: DateRange): DateRangeParams {
     case "today":
       return { startAt: startOfDay(now).getTime(), endAt };
 
-    case "yesterday": {
-      const yesterday = new Date(now);
-      yesterday.setDate(yesterday.getDate() - 1);
-      return {
-        startAt: startOfDay(yesterday).getTime(),
-        endAt: startOfDay(now).getTime() - 1,
-      };
+    case "24h": {
+      const dayAgo = new Date(now);
+      dayAgo.setHours(dayAgo.getHours() - 24);
+      return { startAt: dayAgo.getTime(), endAt };
+    }
+
+    case "thisWeek": {
+      const startOfWeek = new Date(now);
+      const day = startOfWeek.getDay();
+      const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1); // Adjust for Monday start
+      startOfWeek.setDate(diff);
+      startOfWeek.setHours(0, 0, 0, 0);
+      return { startAt: startOfWeek.getTime(), endAt };
     }
 
     case "7d": {
@@ -29,15 +35,32 @@ export function getDateRangeParams(range: DateRange): DateRangeParams {
       return { startAt: startOfDay(weekAgo).getTime(), endAt };
     }
 
+    case "thisMonth": {
+      const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      return { startAt: firstOfMonth.getTime(), endAt };
+    }
+
     case "30d": {
       const monthAgo = new Date(now);
       monthAgo.setDate(monthAgo.getDate() - 30);
       return { startAt: startOfDay(monthAgo).getTime(), endAt };
     }
 
-    case "thisMonth": {
-      const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-      return { startAt: firstOfMonth.getTime(), endAt };
+    case "90d": {
+      const threeMonthsAgo = new Date(now);
+      threeMonthsAgo.setDate(threeMonthsAgo.getDate() - 90);
+      return { startAt: startOfDay(threeMonthsAgo).getTime(), endAt };
+    }
+
+    case "thisYear": {
+      const firstOfYear = new Date(now.getFullYear(), 0, 1);
+      return { startAt: firstOfYear.getTime(), endAt };
+    }
+
+    case "6months": {
+      const sixMonthsAgo = new Date(now);
+      sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+      return { startAt: startOfDay(sixMonthsAgo).getTime(), endAt };
     }
 
     default:

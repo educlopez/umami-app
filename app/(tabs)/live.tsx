@@ -1,14 +1,17 @@
+import { useState } from "react";
 import { View, ScrollView, RefreshControl, Text } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useThemeContext } from "@/src/contexts/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Card } from "heroui-native";
 import { useWebsites } from "@/src/hooks/useWebsites";
 import { useAllLiveVisitors } from "@/src/hooks/useLiveVisitors";
-import { Card } from "@/src/components/ui/Card";
+import { usePrivacy } from "@/src/contexts/PrivacyContext";
 import { LiveIndicator } from "@/src/components/Live/LiveIndicator";
-import { useState } from "react";
+import { Favicon } from "@/src/components/ui/Favicon";
+import { PrivateValue } from "@/src/components/ui/PrivateValue";
 
 export default function LiveScreen() {
-  const { isDark } = useThemeContext();
+  const insets = useSafeAreaInsets();
+  const { privacyMode } = usePrivacy();
   const { data: websites, refetch } = useWebsites();
   const websiteIds = websites?.map((w) => w.id) || [];
   const { data: liveData } = useAllLiveVisitors(websiteIds);
@@ -22,63 +25,63 @@ export default function LiveScreen() {
 
   const totalOnline = liveData?.reduce((sum, site) => sum + site.visitors, 0) || 0;
 
-  const getWebsiteName = (id: string) =>
-    websites?.find((w) => w.id === id)?.name || id;
+  const getWebsite = (id: string) =>
+    websites?.find((w) => w.id === id);
 
   return (
-    <SafeAreaView
-      edges={["bottom"]}
-      className={`flex-1 ${isDark ? "bg-black" : "bg-white"}`}
-    >
+    <View className="flex-1 bg-background">
       <ScrollView
-        className="flex-1 px-4"
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 100 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
         <Card className="mb-4">
-          <Text
-            className={`text-sm ${isDark ? "text-zinc-400" : "text-zinc-600"}`}
-          >
-            Total Online
-          </Text>
-          <View className="flex-row items-center mt-1">
-            <LiveIndicator visitors={totalOnline} />
-            <Text
-              className={`ml-2 text-lg ${isDark ? "text-zinc-400" : "text-zinc-600"}`}
-            >
-              visitors
+          <Card.Body>
+            <Text className="text-sm text-muted">
+              Total Online
             </Text>
-          </View>
+            <View className="flex-row items-center mt-1">
+              <LiveIndicator visitors={privacyMode ? 0 : totalOnline} masked={privacyMode} />
+              <Text className="ml-2 text-lg text-muted">
+                visitors
+              </Text>
+            </View>
+          </Card.Body>
         </Card>
 
-        <Text
-          className={`text-lg font-semibold mb-3 ${isDark ? "text-white" : "text-black"}`}
-        >
+        <Text className="text-lg font-semibold mb-3 text-foreground">
           By Website
         </Text>
 
-        {liveData?.map((site) => (
-          <Card key={site.id} className="mb-3">
-            <View className="flex-row justify-between items-center">
-              <Text
-                className={`text-base font-medium ${isDark ? "text-white" : "text-black"}`}
-              >
-                {getWebsiteName(site.id)}
-              </Text>
-              <LiveIndicator visitors={site.visitors} />
-            </View>
-          </Card>
-        ))}
+        {liveData?.map((site) => {
+          const website = getWebsite(site.id);
+          return (
+            <Card key={site.id} className="mb-3">
+              <Card.Body>
+                <View className="flex-row justify-between items-center">
+                  <View className="flex-row items-center gap-3 flex-1">
+                    {website && <Favicon domain={website.domain} size={32} />}
+                    {privacyMode ? (
+                      <PrivateValue value={website?.name || site.id} size="md" />
+                    ) : (
+                      <Text className="text-base font-medium text-surface-foreground">
+                        {website?.name || site.id}
+                      </Text>
+                    )}
+                  </View>
+                  <LiveIndicator visitors={privacyMode ? 0 : site.visitors} masked={privacyMode} />
+                </View>
+              </Card.Body>
+            </Card>
+          );
+        })}
 
-        <Text
-          className={`text-xs text-center mt-4 ${isDark ? "text-zinc-600" : "text-zinc-400"}`}
-        >
+        <Text className="text-xs text-center mt-4 text-muted">
           Updates every 5 seconds
         </Text>
-
-        <View className="h-8" />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -25,33 +25,18 @@ export function useAggregatedStats(websiteIds: string[], dateRange: DateRange) {
 
       return allStats.reduce(
         (acc, stats) => ({
-          pageviews: {
-            value: acc.pageviews.value + stats.pageviews.value,
-            prev: acc.pageviews.prev + stats.pageviews.prev,
-          },
-          visitors: {
-            value: acc.visitors.value + stats.visitors.value,
-            prev: acc.visitors.prev + stats.visitors.prev,
-          },
-          visits: {
-            value: acc.visits.value + stats.visits.value,
-            prev: acc.visits.prev + stats.visits.prev,
-          },
-          bounces: {
-            value: acc.bounces.value + stats.bounces.value,
-            prev: acc.bounces.prev + stats.bounces.prev,
-          },
-          totaltime: {
-            value: acc.totaltime.value + stats.totaltime.value,
-            prev: acc.totaltime.prev + stats.totaltime.prev,
-          },
+          pageviews: acc.pageviews + stats.pageviews,
+          visitors: acc.visitors + stats.visitors,
+          visits: acc.visits + stats.visits,
+          bounces: acc.bounces + stats.bounces,
+          totaltime: acc.totaltime + stats.totaltime,
         }),
         {
-          pageviews: { value: 0, prev: 0 },
-          visitors: { value: 0, prev: 0 },
-          visits: { value: 0, prev: 0 },
-          bounces: { value: 0, prev: 0 },
-          totaltime: { value: 0, prev: 0 },
+          pageviews: 0,
+          visitors: 0,
+          visits: 0,
+          bounces: 0,
+          totaltime: 0,
         }
       );
     },

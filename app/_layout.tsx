@@ -2,10 +2,13 @@ import { useEffect } from "react";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { HeroUINativeProvider, Spinner } from "heroui-native";
 import { queryClient } from "@/src/lib/query-client";
 import { ThemeProvider, useThemeContext } from "@/src/contexts/ThemeContext";
 import { AuthProvider, useAuth } from "@/src/contexts/AuthContext";
-import { View, ActivityIndicator } from "react-native";
+import { PrivacyProvider } from "@/src/contexts/PrivacyContext";
+import { View } from "react-native";
 import "../global.css";
 
 function RootLayoutNav() {
@@ -28,10 +31,8 @@ function RootLayoutNav() {
 
   if (isLoading) {
     return (
-      <View
-        className={`flex-1 items-center justify-center ${isDark ? "bg-black" : "bg-white"}`}
-      >
-        <ActivityIndicator size="large" color="#6366f1" />
+      <View className="flex-1 items-center justify-center bg-background">
+        <Spinner size="lg" />
       </View>
     );
   }
@@ -57,12 +58,18 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <ThemeProvider>
-          <RootLayoutNav />
-        </ThemeProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <HeroUINativeProvider>
+          <AuthProvider>
+            <ThemeProvider>
+              <PrivacyProvider>
+                <RootLayoutNav />
+              </PrivacyProvider>
+            </ThemeProvider>
+          </AuthProvider>
+        </HeroUINativeProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }

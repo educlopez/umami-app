@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const TOKEN_KEY = "umami_api_token";
 const THEME_KEY = "app_theme";
+const PRIVACY_KEY = "privacy_mode";
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -26,5 +27,14 @@ export const storage = {
 
   async setTheme(theme: ThemeMode): Promise<void> {
     await AsyncStorage.setItem(THEME_KEY, theme);
+  },
+
+  async getPrivacyMode(): Promise<boolean> {
+    const value = await AsyncStorage.getItem(PRIVACY_KEY);
+    return value === "true";
+  },
+
+  async setPrivacyMode(enabled: boolean): Promise<void> {
+    await AsyncStorage.setItem(PRIVACY_KEY, enabled ? "true" : "false");
   },
 };

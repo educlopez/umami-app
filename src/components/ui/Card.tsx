@@ -1,5 +1,4 @@
-import { View } from "react-native";
-import { useThemeContext } from "@/src/contexts/ThemeContext";
+import { Card as HeroUICard } from "heroui-native";
 
 interface CardProps {
   children: React.ReactNode;
@@ -7,13 +6,12 @@ interface CardProps {
 }
 
 export function Card({ children, className = "" }: CardProps) {
-  const { isDark } = useThemeContext();
-
   return (
-    <View
-      className={`rounded-xl p-4 ${isDark ? "bg-zinc-900" : "bg-zinc-100"} ${className}`}
-    >
-      {children}
-    </View>
+    <HeroUICard className={`rounded-xl ${className}`}>
+      <HeroUICard.Body>{children}</HeroUICard.Body>
+    </HeroUICard>
   );
 }
+
+// Re-export HeroUI Card for direct usage
+export { HeroUICard };

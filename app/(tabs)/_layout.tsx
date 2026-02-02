@@ -1,15 +1,28 @@
 import { Tabs } from "expo-router";
 import { useThemeContext } from "@/src/contexts/ThemeContext";
-import { Text } from "react-native";
+import { SymbolView } from "expo-symbols";
+
+type SFSymbolName = "chart.bar.fill" | "globe" | "person.2.fill" | "gearshape.fill";
 
 function TabIcon({ name, focused }: { name: string; focused: boolean }) {
-  const icons: Record<string, string> = {
-    index: "📊",
-    projects: "🌐",
-    live: "🔴",
-    settings: "⚙️",
+  const { isDark } = useThemeContext();
+
+  const icons: Record<string, SFSymbolName> = {
+    index: "chart.bar.fill",
+    projects: "globe",
+    live: "person.2.fill",
+    settings: "gearshape.fill",
   };
-  return <Text className="text-xl">{icons[name]}</Text>;
+
+  const tintColor = focused ? "#6366f1" : (isDark ? "#71717a" : "#a1a1aa");
+
+  return (
+    <SymbolView
+      name={icons[name]}
+      style={{ width: 24, height: 24 }}
+      tintColor={tintColor}
+    />
+  );
 }
 
 export default function TabLayout() {

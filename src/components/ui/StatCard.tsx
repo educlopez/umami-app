@@ -1,22 +1,24 @@
 import { View, Text } from "react-native";
-import { Card } from "./Card";
-import { TrendIndicator } from "./TrendIndicator";
-import { useThemeContext } from "@/src/contexts/ThemeContext";
+import { Card, Skeleton } from "heroui-native";
+import { SymbolView } from "expo-symbols";
+import { usePrivacy } from "@/src/contexts/PrivacyContext";
+import { PrivateValue } from "@/src/components/ui/PrivateValue";
 
 interface StatCardProps {
   label: string;
   value: number | string;
-  previousValue?: number;
+  change?: number;
   format?: (value: number) => string;
 }
 
 export function StatCard({
   label,
   value,
-  previousValue,
+  change,
   format,
 }: StatCardProps) {
-  const { isDark } = useThemeContext();
+  const { privacyMode } = usePrivacy();
+
   const displayValue =
     typeof value === "number"
       ? format
@@ -24,32 +26,55 @@ export function StatCard({
         : value.toLocaleString()
       : value;
 
+  const showChange = change !== undefined && change !== 0 && !privacyMode;
+  const isPositive = change !== undefined && change > 0;
+
   return (
     <Card className="flex-1 min-w-[45%]">
-      <Text className={`text-sm ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
-        {label}
-      </Text>
-      <Text
-        className={`text-2xl font-bold mt-1 ${isDark ? "text-white" : "text-black"}`}
-      >
-        {displayValue}
-      </Text>
-      {previousValue !== undefined && typeof value === "number" && (
+      <Card.Body>
+        <Text className="text-sm text-muted">
+          {label}
+        </Text>
         <View className="mt-1">
-          <TrendIndicator current={value} previous={previousValue} />
+          {privacyMode ? (
+            <PrivateValue value={displayValue} size="xl" />
+          ) : (
+            <Text
+              className="text-2xl font-bold text-surface-foreground"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {displayValue}
+            </Text>
+          )}
         </View>
-      )}
+        {showChange && (
+          <View className="flex-row items-center mt-1">
+            <SymbolView
+              name={isPositive ? "arrow.up" : "arrow.down"}
+              style={{ width: 12, height: 12 }}
+              tintColor={isPositive ? "#22c55e" : "#ef4444"}
+            />
+            <Text
+              className={`text-xs ml-0.5 ${isPositive ? "text-success" : "text-danger"}`}
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {Math.abs(change)}%
+            </Text>
+          </View>
+        )}
+      </Card.Body>
     </Card>
   );
 }
 
 export function StatCardSkeleton() {
-  const { isDark } = useThemeContext();
   return (
-    <View className={`flex-1 min-w-[45%] p-4 rounded-xl ${isDark ? "bg-zinc-900" : "bg-zinc-100"}`}>
-      <View className={`w-16 h-3.5 rounded ${isDark ? "bg-zinc-800" : "bg-zinc-200"}`} />
-      <View className={`w-20 h-7 rounded mt-2 ${isDark ? "bg-zinc-800" : "bg-zinc-200"}`} />
-      <View className={`w-12 h-3.5 rounded mt-2 ${isDark ? "bg-zinc-800" : "bg-zinc-200"}`} />
-    </View>
+    <Card className="flex-1 min-w-[45%]">
+      <Card.Body>
+        <Skeleton className="w-16 h-3.5 rounded" />
+        <Skeleton className="w-20 h-7 rounded mt-2" />
+        <Skeleton className="w-12 h-3.5 rounded mt-2" />
+      </Card.Body>
+    </Card>
   );
 }
